@@ -1,0 +1,55 @@
+import streamlit as st
+import random
+
+# Page setup
+st.set_page_config(page_title="Smart Farmer Support System", page_icon="🌾", layout="wide")
+
+# Static data simulating a database
+if "crop_marketplace" not in st.session_state:
+    st.session_state.crop_marketplace = [
+        {"farmer": "Snetha N.", "crop": "Paddy (Rice)", "quantity": "50 Quintals", "price": "₹2,100/Qtl", "location": "Namakkal"},
+        {"farmer": "Sharika P.", "crop": "Turmeric", "quantity": "15 Quintals", "price": "₹7,500/Qtl", "location": "Erode"},
+        {"farmer": "Shivani V.", "crop": "Tomato", "quantity": "30 Crates", "price": "₹400/Crate", "location": "Salem"}
+    ]
+
+st.title("🌾 Smart Farmer Support System")
+st.markdown("### **Mystery Media Tech** — *Empowering Farmers Directly*")
+st.write("---")
+
+# Navigation Sidebar
+page = st.sidebar.radio("Navigate Platform", ["🌾 Farmer Dashboard", "🛒 Live Marketplace", "📋 Team Project Details"])
+
+# 1. FARMER DASHBOARD
+if page == "🌾 Farmer Dashboard":
+    st.subheader("👨‍🌾 List Your Crop for Direct Sale")
+    st.write("Fill out the details to publish your harvest directly to buyers, reducing middlemen interference.")
+    
+    with st.form("crop_form", clear_on_submit=True):
+        f_name = st.text_input("Farmer Name / ID")
+        c_name = st.selectbox("Select Crop Type", ["Paddy (Rice)", "Wheat", "Turmeric", "Tomato", "Onion"])
+        c_qty = st.text_input("Quantity Available (e.g., 20 Quintals)")
+        c_price = st.text_input("Expected Price (e.g., ₹2,200/Qtl)")
+        f_loc = st.text_input("Your Location (City/District)")
+        
+        submitted = st.form_submit_with_button("Publish to Marketplace")
+        
+        if submitted:
+            if f_name and c_name and c_qty and c_price and f_loc:
+                new_listing = {"farmer": f_name, "crop": c_name, "quantity": c_qty, "price": c_price, "location": f_loc}
+                st.session_state.crop_marketplace.append(new_listing)
+                st.success("🎉 Crop successfully listed on the buyer marketplace!")
+            else:
+                st.error("⚠️ Please fill in all fields.")
+
+# 2. LIVE MARKETPLACE
+elif page == "🛒 Live Marketplace":
+    st.subheader("🛒 B2B Direct Crop Marketplace")
+    st.caption("Connecting buyers directly with small-scale farmers.")
+    st.write("---")
+    
+    for item in st.session_state.crop_marketplace:
+        st.markdown(f"### **{item['crop']}**")
+        st.write(f"👨‍🌾 **Farmer:** {item['farmer']} | 📍 **Location:** {item['location']}")
+        st.write(f"📦 **Quantity:** {item['quantity']}")
+        st.info(f"💰 **Direct Price Offered:** {item['price']}")
+        st.divider()
